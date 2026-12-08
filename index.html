@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إحساسي معاك • حلم حقوق 🩷⚖️</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #060407;
+      color: #fdf2f8;
+      overflow-x: hidden;
+    }
+
+    .font-letter { font-family: 'Amiri', serif; }
+
+    #creative-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .velvet-card {
+      background: linear-gradient(145deg, rgba(26, 10, 22, 0.82), rgba(10, 8, 12, 0.88));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(251, 207, 232, 0.14);
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin { animation: spinVinyl 7s linear infinite; }
+    .vinyl-paused { animation-play-state: paused; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    .slide-card {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      touch-action: pan-y;
+    }
+    .slide-out-left {
+      transform: translateX(-135%) rotate(-14deg) !important;
+      opacity: 0 !important;
+    }
+    .slide-out-right {
+      transform: translateX(135%) rotate(14deg) !important;
+      opacity: 0 !important;
+    }
+
+    .pink-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 999px;
+      animation: sparkPop 0.85s ease-out forwards;
+    }
+    @keyframes sparkPop {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-pink-500/30 selection:text-pink-200">
+
+  <!-- خلفية كرياتيف حية -->
+  <canvas id="creative-bg"></canvas>
+
+  <!-- ملف أغنية رامي صبري - إحساسي معاك (حط song.mp3 جنب الملف) -->
+  <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
+
+  <!-- ==================== 1. شاشة القفل ==================== -->
+  <section id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/85 backdrop-blur-xl transition-all duration-700">
+    <div id="lock-card" class="velvet-card w-full max-w-sm rounded-[2.2rem] p-7 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-tr from-pink-600/30 to-rose-400/20 border border-pink-400/40 flex items-center justify-center text-3xl shadow-lg shadow-pink-600/25">
+        🩷
+      </div>
+
+      <p class="text-xs tracking-wider text-pink-300 font-bold mb-1">تالتة ثانوي أدبي • ⚖️</p>
+      <h1 class="text-2xl font-black text-white mb-2">ل احلي بنت</h1>
+      <p class="text-xs text-pink-100/75 mb-6">اكتبي تاريخ ميلاد القمر✨</p>
+
+      <div class="grid grid-cols-3 gap-3 mb-5" dir="ltr">
+        <div>
+          <label class="block text-[11px] text-pink-300 mb-1 font-semibold">اليوم</label>
+          <input id="input-day" type="number" min="1" max="31" placeholder="DD"
+            class="w-full text-center text-lg font-bold bg-black/60 border border-pink-500/30 rounded-2xl py-3 text-white focus:outline-none focus:border-pink-400 transition" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-pink-300 mb-1 font-semibold">الشهر</label>
+          <input id="input-month" type="number" min="1" max="12" placeholder="MM"
+            class="w-full text-center text-lg font-bold bg-black/60 border border-pink-500/30 rounded-2xl py-3 text-white focus:outline-none focus:border-pink-400 transition" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-pink-300 mb-1 font-semibold">السنة</label>
+          <input id="input-year" type="number" min="1995" max="2030" placeholder="YYYY"
+            class="w-full text-center text-lg font-bold bg-black/60 border border-pink-500/30 rounded-2xl py-3 text-white focus:outline-none focus:border-pink-400 transition" />
+        </div>
+      </div>
+
+      <p id="error-msg" class="text-xs text-pink-400 min-h-[18px] mb-4 opacity-0 transition-opacity font-semibold"></p>
+
+      <button onclick="unlockSite()"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-pink-600 via-pink-500 to-rose-500 hover:brightness-110 text-white font-extrabold shadow-xl shadow-pink-600/30 active:scale-95 transition">
+        افتحي الصفحة 🩷✨
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. المحتوى الرئيسي ==================== -->
+  <main id="main-content" class="hidden max-w-md mx-auto px-5 pt-24 pb-24 space-y-10 opacity-0 transition-opacity duration-1000">
+
+    <!-- مشغل أغنية رامي صبري العائم -->
+    <div id="music-player" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md velvet-card rounded-full px-3.5 py-2 flex items-center justify-between">
+      <div class="flex items-center gap-3 overflow-hidden">
+        <div id="vinyl-disc" class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 via-rose-300 to-fuchsia-600 p-[2px] vinyl-spin vinyl-paused shrink-0">
+          <div class="w-full h-full rounded-full bg-black flex items-center justify-center text-xs">🩷</div>
+        </div>
+        <div class="truncate">
+          <p class="text-[10px] text-pink-300 font-semibold">رامي صبري • 🎧</p>
+          <p id="song-title-display" class="text-sm font-bold text-white truncate">إحساسي معاك 🩷</p>
+        </div>
+      </div>
+      <button id="play-pause-btn" onclick="toggleMusic()"
+        class="w-9 h-9 rounded-full bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 flex items-center justify-center text-pink-200 shrink-0 active:scale-90 transition">
+        ▶
+      </button>
+    </div>
+
+    <!-- تايمر محفز لحد 21/7 -->
+    <section class="velvet-card rounded-[2rem] p-5 text-center space-y-3">
+      <div class="flex items-center justify-center gap-2 text-xs font-extrabold text-pink-300">
+        <span>⏳</span>
+        <span id="exam-timer-label">العد التنازلي  • خليكِ قدها 🔥</span>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2" dir="ltr">
+        <div class="bg-black/60 border border-pink-500/25 rounded-2xl py-2.5 px-1">
+          <span id="t-days" class="block text-xl font-black text-white">00</span>
+          <span class="text-[10px] text-pink-300 font-semibold">يوم</span>
+        </div>
+        <div class="bg-black/60 border border-pink-500/25 rounded-2xl py-2.5 px-1">
+          <span id="t-hours" class="block text-xl font-black text-white">00</span>
+          <span class="text-[10px] text-pink-300 font-semibold">ساعة</span>
+        </div>
+        <div class="bg-black/60 border border-pink-500/25 rounded-2xl py-2.5 px-1">
+          <span id="t-mins" class="block text-xl font-black text-white">00</span>
+          <span class="text-[10px] text-pink-300 font-semibold">دقيقة</span>
+        </div>
+        <div class="bg-black/60 border border-pink-500/25 rounded-2xl py-2.5 px-1">
+          <span id="t-secs" class="block text-xl font-black text-pink-400">00</span>
+          <span class="text-[10px] text-pink-300 font-semibold">ثانية</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- كارت التشجيع وحلم حقوق مع صورة حقوق -->
+    <section class="velvet-card rounded-[2rem] p-5 space-y-4">
+      <div class="flex items-center justify-between text-xs">
+        <span class="px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/30 text-pink-300 font-bold">
+          تالتة ثانوي أدبي 📚
+        </span>
+        <span class="text-pink-200 font-extrabold">حلم حقوق ⚖️🩷</span>
+      </div>
+
+      <!-- صورة معبرة عن حقوق -->
+      <div class="w-full h-48 overflow-hidden rounded-[1.4rem] border border-pink-400/25 bg-black/60">
+        <img id="law-dream-img" src="law.jpg" alt="حلم كلية حقوق" class="w-full h-full object-cover" />
+      </div>
+
+      <div class="space-y-1.5 text-right">
+        <h2 id="law-card-title" class="text-xl font-black text-white">
+          خطوة ورا خطوة نحو كلية حقوق ⚖️✨
+        </h2>
+        <p id="law-card-text" class="text-sm text-pink-100/85 leading-relaxed">
+          تعب السنة دي في أدبي مش سهل، بس كل يوم بتكملي فيه بيقربك أكتر من حلم حقوق اللي نفسك توصليله 🩷🔥
+        </p>
+      </div>
+    </section>
+
+    <!-- ألبوم الـ 4 صور -->
+    <section class="text-center space-y-5">
+      <div class="space-y-1">
+        <span class="inline-block px-4 py-1 rounded-full text-xs font-bold bg-pink-500/15 text-pink-300 border border-pink-400/30">
+          4 صور 📸🩷
+        </span>
+        <h2 class="text-xl font-black text-white">اسحبي الصورة أو دوسي عليها ✨</h2>
+      </div>
+
+      <div class="relative h-[435px] flex items-center justify-center">
+        <div class="absolute w-full max-w-[305px] h-[390px] rounded-[2rem] bg-pink-600/10 border border-pink-400/20 rotate-6 scale-95 pointer-events-none"></div>
+        <div class="absolute w-full max-w-[305px] h-[390px] rounded-[2rem] bg-rose-500/10 border border-pink-400/20 -rotate-3 scale-95 pointer-events-none"></div>
+
+        <div id="slide-card" onclick="nextSlide('left')"
+          class="slide-card cursor-pointer select-none relative w-full max-w-[305px] velvet-card rounded-[2rem] p-3.5 pb-5 shadow-2xl">
+          <div class="w-full h-[275px] overflow-hidden rounded-[1.4rem] bg-black/70 border border-pink-400/25 mb-3.5">
+            <img id="slide-img" src="" alt="صورة" class="w-full h-full object-cover pointer-events-none" />
+          </div>
+          <p id="slide-caption" class="text-sm font-bold text-pink-50 px-1 leading-snug"></p>
+          <p id="slide-counter" class="text-[11px] text-pink-400 mt-2 font-semibold"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- زرار دفعة تحفيز -->
+    <section class="velvet-card rounded-[2rem] p-6 text-center space-y-4">
+      <div class="text-3xl">🩷⚡</div>
+      <h3 class="text-lg font-extrabold text-white">محتاجة دفعة تكمل بيها اليوم؟</h3>
+      <p class="text-xs text-pink-200/75">دوسي هنا ✨</p>
+
+      <div id="boost-box" class="hidden bg-pink-500/15 border border-pink-400/35 rounded-2xl p-4 text-pink-100 text-sm font-bold leading-relaxed">
+      </div>
+
+      <button onclick="triggerBoost()"
+        class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-pink-600 to-rose-500 hover:brightness-110 text-white font-extrabold text-sm active:scale-95 transition shadow-lg shadow-pink-600/25">
+        اديني دفعة 🩷🔥
+      </button>
+    </section>
+
+    <!-- رسالة أخيرة -->
+    <section class="text-center space-y-4">
+      <button onclick="revealClosing()" id="closing-btn"
+        class="w-full py-4 px-6 rounded-2xl velvet-card hover:border-pink-400/60 text-pink-100 font-extrabold text-sm transition active:scale-95">
+        افتحي رسالة أخيرة ليكي 💌🩷
+      </button>
+
+      <div id="closing-box" class="hidden velvet-card rounded-[2rem] p-6 text-right border-pink-400/40 space-y-3">
+        <p id="closing-text" class="font-letter text-xl leading-loose whitespace-pre-line text-pink-50"></p>
+        <p id="closing-sign" class="text-left font-bold text-pink-400 text-sm pt-2 border-t border-pink-500/20"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ⚙️ عدّل بياناتها هنا بس (تاريخ ميلادها، تاريخ التايمر، الصور، والكلام)
+    // =========================================================================
+    const CONFIG = {
+      // 1. تاريخ ميلادها (اليوم، الشهر، السنة)
+      birthDate: { day: 18, month: 6, year: 2008 },
+
+      // 2. تاريخ التايمر المحفز (21/7) - غيّر السنة لو حابب (مثلاً 2027)
+      targetDate: "2027-07-21T00:00:00",
+      timerLabel: "مش فاضل كتير • بس انتي قدها 🔥",
+
+      // 3. اسم الأغنية اللي هتظهر في المشغل (وملف الصوت اسمه song.mp3 جنب الملف)
+      songTitle: "إحساسي معاك - رامي صبري 🩷",
+
+      // 4. كارت حلم حقوق وصورة حقوق
+      lawImage: "law.jpg",
+      lawTitle: "خطوة ورا خطوة نحو كلية حقوق ⚖️✨",
+      lawText: "تعب السنة دي في أدبي مش سهل، بس كل يوم بتكملي فيه بيقربك أكتر من حلم حقوق اللي نفسك توصليله 🩷🔥",
+
+      // 5. الأربع صور بتوعها (غيّر أسماء الصور والكابشن حسب صورك)
+      photos: [
+        {
+          image: "photo1.jpg",
+          caption: "هو في محاميه ب الحلوه دي ده الناس  هاتتحبس كل يوم🩷✨"
+        },
+        {
+          image: "photo2.jpg",
+          caption: "  • مفيش فرق بينك انتي و القمر  انتي احلي منو اصلا🌸"
+        },
+        {
+          image: "photo3.jpg",
+          caption: "  • خطوة جديدة قريبة من حلم حقوق ⚖️🩷"
+        },
+        {
+          image: "photo4.jpg",
+          caption: "  • دايماً قدها وقدود يا بطلة 🔥🩷"
+        }
+      ],
+
+      // 6. جمل زرار الدفعة
+      boostMessages: [
+        "خدي نفس عميق وكملي.. حلم حقوق يستاهل التعب ده كله ⚖️🩷",
+        "شوية تركيز دلوقتي يفرقوا كتير قدام، إنتي قدها ✨🩷",
+        "مفيش تعب بيروح على الفاضي، وكل خطوة بتاخديها بتقربك 🌸",
+        "اضحكي عشان ضحكتك احلي حاجه ف الدونيا، وإنتي قدها وقدود 🩷🔥"
+      ],
+
+      // 7. الرسالة الختامية
+      closingMessage: `بالتوفيق في تالتة ثانوي يا بطلة، وربنا يكتبلك الخير ويفرحك وتشوفي نفسك في كلية حقوق زي ما بتتمني وأحسن.
+انتي قدها وقدود، ومفيش حاجة هتوقفك عن حلمك ⚖️🩷✨و تالته ثلنوي مش اخر الدونيا انتي شاطره و هتعديها علي خير و ربنا يوفقك في كل حاجة جاية و يحققلك كل اللي نفسك فيه.
+خليكي واثقة في نفسك دايماً، واللي جاي أحلى بإذن الله ⚖️🩷✨`,
+      closingSignature: "— m"
+    };
+
+    // =========================================================================
+    // 🎨 خلفية كرياتيف حية (أضواء بينك ونجوم ناعمة)
+    // =========================================================================
+    const bgCanvas = document.getElementById("creative-bg");
+    const bgCtx = bgCanvas.getContext("2d");
+    let stars = [];
+    let blobs = [];
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeBg);
+    resizeBg();
+
+    for (let i = 0; i < 48; i++) {
+      stars.push({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 2 + 0.6,
+        vy: Math.random() * 0.35 + 0.1,
+        a: Math.random() * 0.7 + 0.2
+      });
+    }
+
+    blobs = [
+      { x: bgCanvas.width * 0.2, y: bgCanvas.height * 0.2, r: 170, vx: 0.35, vy: 0.25, c: "rgba(236, 72, 153, 0.18)" },
+      { x: bgCanvas.width * 0.8, y: bgCanvas.height * 0.75, r: 200, vx: -0.3, vy: -0.2, c: "rgba(219, 39, 119, 0.16)" }
+    ];
+
+    function renderCreativeBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      blobs.forEach(b => {
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 0 || b.x > bgCanvas.width) b.vx *= -1;
+        if (b.y < 0 || b.y > bgCanvas.height) b.vy *= -1;
+
+        const grad = bgCtx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+        grad.addColorStop(0, b.c);
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        bgCtx.fillStyle = grad;
+        bgCtx.beginPath();
+        bgCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      stars.forEach(s => {
+        s.y -= s.vy;
+        if (s.y < -5) {
+          s.y = bgCanvas.height + 5;
+          s.x = Math.random() * bgCanvas.width;
+        }
+        bgCtx.fillStyle = `rgba(251, 207, 232, ${s.a})`;
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      });
+
+      requestAnimationFrame(renderCreativeBg);
+    }
+    renderCreativeBg();
+
+    // شرارات بينك مع كل لمسة
+    document.addEventListener("pointerdown", (e) => {
+      const palette = ["#f472b6", "#ec4899", "#fbcfe8", "#ffffff"];
+      for (let i = 0; i < 5; i++) {
+        const p = document.createElement("div");
+        p.className = "pink-spark";
+        const sz = Math.random() * 5 + 3;
+        p.style.width = sz + "px";
+        p.style.height = sz + "px";
+        p.style.left = e.clientX + "px";
+        p.style.top = e.clientY + "px";
+        p.style.background = palette[Math.floor(Math.random() * palette.length)];
+        p.style.setProperty("--dx", (Math.random() - 0.5) * 55 + "px");
+        p.style.setProperty("--dy", (Math.random() - 0.5) * 55 + "px");
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 850);
+      }
+    });
+
+    // =========================================================================
+    // 🚀 كود التشغيل والتايمر
+    // =========================================================================
+    const audio = document.getElementById("bg-music");
+    let isPlaying = false;
+    let currentIdx = 0;
+    let lastBoost = -1;
+
+    document.getElementById("song-title-display").textContent = CONFIG.songTitle;
+    document.getElementById("exam-timer-label").textContent = CONFIG.timerLabel;
+    document.getElementById("law-dream-img").src = CONFIG.lawImage;
+    document.getElementById("law-card-title").textContent = CONFIG.lawTitle;
+    document.getElementById("law-card-text").textContent = CONFIG.lawText;
+    document.getElementById("closing-text").textContent = CONFIG.closingMessage;
+    document.getElementById("closing-sign").textContent = CONFIG.closingSignature;
+    renderSlide(0);
+
+    // تحديث التايمر لحد 21/7
+    const endTime = new Date(CONFIG.targetDate).getTime();
+    function updateExamTimer() {
+      const diff = Math.max(0, endTime - Date.now());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("t-days").textContent = String(days).padStart(2, "0");
+      document.getElementById("t-hours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("t-mins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("t-secs").textContent = String(secs).padStart(2, "0");
+    }
+    setInterval(updateExamTimer, 1000);
+    updateExamTimer();
+
+    function unlockSite() {
+      const d = parseInt(document.getElementById("input-day").value);
+      const m = parseInt(document.getElementById("input-month").value);
+      const y = parseInt(document.getElementById("input-year").value);
+      const err = document.getElementById("error-msg");
+      const card = document.getElementById("lock-card");
+
+      if (d === CONFIG.birthDate.day && m === CONFIG.birthDate.month && y === CONFIG.birthDate.year) {
+        audio.play().then(() => {
+          isPlaying = true;
+          syncMusicUI();
+        }).catch(() => {
+          isPlaying = false;
+          syncMusicUI();
+        });
+
+        confetti({
+          particleCount: 70,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ["#ec4899", "#f472b6", "#fbcfe8", "#ffffff"]
+        });
+
+        const lockEl = document.getElementById("lock-screen");
+        const mainEl = document.getElementById("main-content");
+
+        lockEl.classList.add("opacity-0", "scale-105");
+        setTimeout(() => {
+          lockEl.style.display = "none";
+          mainEl.classList.remove("hidden");
+          setTimeout(() => mainEl.classList.remove("opacity-0"), 60);
+        }, 650);
+      } else {
+        err.textContent = "التاريخ مش صح.. جربي تاني 😉";
+        err.classList.remove("opacity-0");
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+      }
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+      } else {
+        audio.play().then(() => {
+          isPlaying = true;
+          syncMusicUI();
+        });
+      }
+      syncMusicUI();
+    }
+
+    function syncMusicUI() {
+      document.getElementById("play-pause-btn").textContent = isPlaying ? "⏸" : "▶";
+      document.getElementById("vinyl-disc").classList.toggle("vinyl-paused", !isPlaying);
+    }
+
+    function renderSlide(idx) {
+      const item = CONFIG.photos[idx];
+      document.getElementById("slide-img").src = item.image;
+      document.getElementById("slide-caption").textContent = item.caption;
+      document.getElementById("slide-counter").textContent = `${idx + 1} / ${CONFIG.photos.length} • اسحبي أو دوسي للصورة التالية`;
+    }
+
+    function nextSlide(dir = "left") {
+      const card = document.getElementById("slide-card");
+      card.classList.add(dir === "left" ? "slide-out-left" : "slide-out-right");
+      setTimeout(() => {
+        currentIdx = (currentIdx + 1) % CONFIG.photos.length;
+        renderSlide(currentIdx);
+        card.classList.remove("slide-out-left", "slide-out-right");
+      }, 320);
+    }
+
+    const slideEl = document.getElementById("slide-card");
+    let touchX = 0;
+    slideEl.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+    slideEl.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(diff) > 45) nextSlide(diff < 0 ? "left" : "right");
+    });
+
+    function triggerBoost() {
+      const box = document.getElementById("boost-box");
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * CONFIG.boostMessages.length);
+      } while (idx === lastBoost && CONFIG.boostMessages.length > 1);
+
+      lastBoost = idx;
+      box.textContent = CONFIG.boostMessages[idx];
+      box.classList.remove("hidden");
+
+      confetti({
+        particleCount: 50,
+        spread: 70,
+        origin: { y: 0.75 },
+        colors: ["#ec4899", "#f472b6", "#fbcfe8", "#ffffff"]
+      });
+    }
+
+    function revealClosing() {
+      document.getElementById("closing-btn").classList.add("hidden");
+      document.getElementById("closing-box").classList.remove("hidden");
+      confetti({
+        particleCount: 70,
+        spread: 85,
+        origin: { y: 0.8 },
+        colors: ["#ec4899", "#f472b6", "#fbcfe8", "#ffffff"]
+      });
+    }
+  </script>
+</body>
+</html>
